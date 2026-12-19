@@ -2,8 +2,9 @@ name: Daily 3x AI + Logo Posts for All 7 Facebook Pages
 
 on:
   schedule:
-    # 09:00, 14:00, 20:00 IST (UTC+5:30)
-    - cron: "30 3,8,14 * * *"
+    # Optimized IST slots: 13:00 (1 PM), 18:30 (6:30 PM), 21:00 (9 PM) IST (UTC+5:30)
+    - cron: "30 7,15 * * *"
+    - cron: "0 13 * * *"
   workflow_dispatch:
 
 jobs:
