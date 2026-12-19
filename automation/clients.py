@@ -54,7 +54,7 @@ def youtube_service(refresh_token_env: str = "GOOGLE_REFRESH_TOKEN"):
 
 
 def drive_list_videos(folder_id: str, page_size: int = 20) -> list[dict[str, Any]]:
-    """List non-trashed video files in a Google Drive folder ordered oldest first."""
+    """List pending (not yet uploaded) non-trashed video files in a Drive folder, oldest first."""
     service = drive_service()
     query = (
         f"'{folder_id}' in parents and trashed = false "
@@ -64,13 +64,19 @@ def drive_list_videos(folder_id: str, page_size: int = 20) -> list[dict[str, Any
         service.files()
         .list(
             q=query,
-            fields="files(id, name, mimeType, size)",
+            fields="files(id, name, mimeType, size, appProperties)",
             orderBy="createdTime asc",
             pageSize=page_size,
         )
         .execute()
     )
-    return resp.get("files", [])
+    files = resp.get("files", [])
+    return [
+        f
+        for f in files
+        if not (f.get("appProperties") or {}).get("uploaded_at")
+        and not str(f.get("name", "")).startswith("_branded_")
+    ]
 
 
 def drive_share_public(file_id: str) -> str:
@@ -99,6 +105,52 @@ def drive_delete_file(file_id: str) -> None:
     """Permanently delete a file from Google Drive."""
     service = drive_service()
     service.files().delete(fileId=file_id).execute()
+
+
+def drive_mark_uploaded(file_id: str) -> None:
+    """Tag a Drive file with uploaded_at UTC timestamp so it is skipped and deleted after 1 hour."""
+    service = drive_service()
+    service.files().update(
+        fileId=file_id,
+        body={"appProperties": {"uploaded_at": datetime.now(timezone.utc).isoformat()}},
+    ).execute()
+
+
+def drive_cleanup_uploaded_and_trash(max_age_hours: float = 1.0) -> dict[str, Any]:
+    """Delete uploaded Drive files older than max_age_hours and empty Drive Trash."""
+    service = drive_service()
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=max_age_hours)
+    deleted: list[dict[str, str]] = []
+
+    resp = (
+        service.files()
+        .list(
+            q="trashed = false and mimeType contains 'video/'",
+            fields="files(id, name, modifiedTime, appProperties)",
+            pageSize=100,
+        )
+        .execute()
+    )
+    for item in resp.get("files", []):
+        props = item.get("appProperties") or {}
+        ts_raw = props.get("uploaded_at")
+        if not ts_raw and str(item.get("name", "")).startswith("_branded_"):
+            ts_raw = item.get("modifiedTime")
+        if not ts_raw:
+            continue
+        ts = datetime.fromisoformat(str(ts_raw).replace("Z", "+00:00"))
+        if ts <= cutoff:
+            service.files().delete(fileId=item["id"]).execute()
+            deleted.append({"id": item["id"], "name": item.get("name", "")})
+
+    trash_emptied = False
+    try:
+        service.files().emptyTrash().execute()
+        trash_emptied = True
+    except Exception:
+        pass
+
+    return {"deleted_count": len(deleted), "deleted": deleted, "trash_emptied": trash_emptied}
 
 
 def drive_upload_file(file_path: str, name: str, folder_id: str, mime_type: str = "video/mp4") -> str:

@@ -9,9 +9,9 @@ import tempfile
 
 from automation.branding import overlay_logo_on_video
 from automation.clients import (
-    drive_delete_file,
     drive_download_file,
     drive_list_videos,
+    drive_mark_uploaded,
     meta_post_facebook_video,
 )
 from automation.config import FB_PAGE_MIKO, GDRIVE_MIKO_VIDEOS_FOLDER_ID
@@ -60,12 +60,12 @@ def main() -> None:
             file_path=branded_path,
         )
 
-    drive_delete_file(chosen["id"])
+    drive_mark_uploaded(chosen["id"])
     print(
         json.dumps(
             {
                 "posted": True,
-                "deletedFromDrive": True,
+                "scheduledDeleteAfterHours": 1,
                 "fileId": chosen["id"],
                 "fileName": chosen.get("name"),
                 "title": title,

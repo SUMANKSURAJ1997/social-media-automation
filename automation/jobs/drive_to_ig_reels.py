@@ -9,9 +9,9 @@ import tempfile
 
 from automation.branding import overlay_logo_on_video
 from automation.clients import (
-    drive_delete_file,
     drive_download_file,
     drive_list_videos,
+    drive_mark_uploaded,
     drive_share_public,
     drive_upload_file,
     meta_publish_instagram_reel,
@@ -68,16 +68,16 @@ def main() -> None:
         finally:
             if temp_drive_id:
                 try:
-                    drive_delete_file(temp_drive_id)
+                    drive_mark_uploaded(temp_drive_id)
                 except Exception:
                     pass
-    drive_delete_file(chosen["id"])
+    drive_mark_uploaded(chosen["id"])
 
     print(
         json.dumps(
             {
                 "posted": True,
-                "deletedFromDrive": True,
+                "scheduledDeleteAfterHours": 1,
                 "fileId": chosen["id"],
                 "fileName": chosen.get("name"),
                 "caption": caption,
