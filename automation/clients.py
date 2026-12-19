@@ -215,7 +215,7 @@ def meta_post_facebook_photo(
             resp = requests.post(
                 url,
                 data={"caption": caption, "access_token": token},
-                files={"source": fh},
+                files={"source": (os.path.basename(file_path), fh, "image/jpeg")},
                 timeout=60,
             )
     elif image_url:
@@ -226,7 +226,8 @@ def meta_post_facebook_photo(
         )
     else:
         raise ValueError("Either image_url or file_path must be provided.")
-    resp.raise_for_status()
+    if not resp.ok:
+        raise RuntimeError(f"Meta API {resp.status_code} on {url}: {resp.text}")
     return resp.json()
 
 
