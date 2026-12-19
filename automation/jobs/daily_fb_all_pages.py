@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 
 from automation.clients import (
     generate_ai_text,
@@ -40,8 +41,12 @@ def main() -> None:
             "Keep it under 110 words. Return only the ready-to-publish caption text."
         )
         caption = generate_ai_text(prompt, fallback)
-        image_url = f"{FB_CARD_BASE_URL}/{page['image_file']}"
-        fb_res = meta_post_facebook_photo(page["id"], image_url, caption)
+        local_logo = os.path.join("assets", "logos", page["image_file"])
+        if os.path.exists(local_logo):
+            fb_res = meta_post_facebook_photo(page["id"], caption, file_path=local_logo)
+        else:
+            image_url = f"{FB_CARD_BASE_URL}/{page['image_file']}"
+            fb_res = meta_post_facebook_photo(page["id"], caption, image_url=image_url)
         results.append({"page": page["name"], "pageId": page["id"], "result": fb_res})
 
     print(json.dumps({"posted": True, "slot": slot_label, "count": len(results), "results": results}))

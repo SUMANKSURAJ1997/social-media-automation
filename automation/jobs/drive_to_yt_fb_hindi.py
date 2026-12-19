@@ -7,6 +7,7 @@ import os
 import re
 import tempfile
 
+from automation.branding import overlay_logo_on_video
 from automation.clients import (
     drive_delete_file,
     drive_download_file,
@@ -54,9 +55,11 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmpdir:
         local_path = os.path.join(tmpdir, chosen.get("name") or f"{chosen['id']}.mp4")
         drive_download_file(chosen["id"], local_path)
+        branded_path = os.path.join(tmpdir, "branded.mp4")
+        overlay_logo_on_video(local_path, "surajsumansuraj", branded_path)
 
         yt_res = youtube_upload_video(
-            file_path=local_path,
+            file_path=branded_path,
             title=title,
             description=description,
             default_language="hi",
@@ -67,7 +70,7 @@ def main() -> None:
             page_id=FB_PAGE_SURAJSUMANSURAJ,
             title=title,
             description=description,
-            file_path=local_path,
+            file_path=branded_path,
         )
 
     drive_delete_file(chosen["id"])

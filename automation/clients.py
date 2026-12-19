@@ -101,6 +101,15 @@ def drive_delete_file(file_id: str) -> None:
     service.files().delete(fileId=file_id).execute()
 
 
+def drive_upload_file(file_path: str, name: str, folder_id: str, mime_type: str = "video/mp4") -> str:
+    """Upload a local file to Google Drive and return its file ID."""
+    service = drive_service()
+    metadata = {"name": name, "parents": [folder_id]}
+    media = MediaFileUpload(file_path, mimetype=mime_type, resumable=True)
+    created = service.files().create(body=metadata, media_body=media, fields="id").execute()
+    return str(created["id"])
+
+
 def youtube_upload_video(
     file_path: str,
     title: str,
@@ -192,14 +201,31 @@ def meta_post_facebook_text(page_id: str, message: str) -> dict[str, Any]:
     return resp.json()
 
 
-def meta_post_facebook_photo(page_id: str, image_url: str, caption: str) -> dict[str, Any]:
-    """Publish a photo post to a Facebook Page."""
+def meta_post_facebook_photo(
+    page_id: str,
+    caption: str,
+    image_url: str | None = None,
+    file_path: str | None = None,
+) -> dict[str, Any]:
+    """Publish a photo post to a Facebook Page from URL or local file."""
     token = _meta_page_token(page_id)
-    resp = requests.post(
-        f"{GRAPH_API_BASE}/{page_id}/photos",
-        data={"url": image_url, "caption": caption, "access_token": token},
-        timeout=60,
-    )
+    url = f"{GRAPH_API_BASE}/{page_id}/photos"
+    if file_path:
+        with open(file_path, "rb") as fh:
+            resp = requests.post(
+                url,
+                data={"caption": caption, "access_token": token},
+                files={"source": fh},
+                timeout=60,
+            )
+    elif image_url:
+        resp = requests.post(
+            url,
+            data={"url": image_url, "caption": caption, "access_token": token},
+            timeout=60,
+        )
+    else:
+        raise ValueError("Either image_url or file_path must be provided.")
     resp.raise_for_status()
     return resp.json()
 

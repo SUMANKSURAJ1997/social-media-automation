@@ -2,6 +2,13 @@
 
 These rules apply uniformly to **all** connected YouTube accounts, including any new accounts added in the future.
 
+## 0. Monetization Groups (Zero-Investment Sprint to Jan 31, 2027)
+Group all accounts in every daily report and `NEXT_DAY_PLAN.md` by realistic monetization chance by **January 31, 2027**:
+- **Group 1 — High Chance (`tier1_high`, Primary Focus):** `Wild Wonder's Daily` (`@wildwondersdaily_suraj`) and `UnsolvedScience_Suraj` (`@unsolvedscience_suraj`).
+- **Group 2 — Medium Chance (`tier2_medium`, Fix Blockers):** `Wealth Wise` (`@wealthwise_suraj`), `surajsumansuraj` (`@surajsumansuraj-f5b`), and `Surajthoughts` (`@surajthoughts`).
+- **Group 3 — Early Stage (`tier3_early`, Post-Jan 2027):** `fifalife` (`@fifalife-suraj`), `The Wealth Lab` (`@thewealthlab-suraj`), plus Facebook/Instagram cross-posting support (`@suraj_suman_suraj`, `Psychology Simplified`, `Miko`).
+- Keep all workflows and recommendations **zero-investment (\$0)** using local scripts, YouTube RSS, GitHub Actions free tier, and Meta Graph API.
+
 ## 1. Dynamic Account Discovery
 - On every daily check, discover all connected YouTube accounts dynamically via Zapier (`list_zapier_connections` with `selected_api: "YouTubeV4CLIAPI"`).
 - Never skip an account or hardcode a fixed account list. Any newly connected YouTube account automatically follows these same rules.

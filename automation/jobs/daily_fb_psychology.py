@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
 
-from automation.clients import generate_ai_text, meta_post_facebook_text, now_ist
+from automation.clients import generate_ai_text, meta_post_facebook_photo, meta_post_facebook_text, now_ist
 from automation.config import FB_PAGE_PSYCHOLOGY_SIMPLIFIED
 
 SLOTS = {
@@ -39,7 +40,11 @@ def main() -> None:
         "Keep it under 140 words. Return only the ready-to-publish Facebook post text."
     )
     post_text = generate_ai_text(prompt, fallback)
-    res = meta_post_facebook_text(FB_PAGE_PSYCHOLOGY_SIMPLIFIED, post_text)
+    local_logo = os.path.join("assets", "logos", "psychology_simplified.jpg")
+    if os.path.exists(local_logo):
+        res = meta_post_facebook_photo(FB_PAGE_PSYCHOLOGY_SIMPLIFIED, post_text, file_path=local_logo)
+    else:
+        res = meta_post_facebook_text(FB_PAGE_PSYCHOLOGY_SIMPLIFIED, post_text)
     print(json.dumps({"posted": True, "slot": slot_label, "date": date_str, "result": res}))
 
 

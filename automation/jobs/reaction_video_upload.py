@@ -8,6 +8,7 @@ import tempfile
 
 import requests
 
+from automation.branding import overlay_logo_on_video
 from automation.clients import meta_post_facebook_video, youtube_upload_video
 from automation.config import FB_PAGE_SURAJSUMAN_REACTION
 
@@ -32,8 +33,11 @@ def main() -> None:
                     if chunk:
                         fh.write(chunk)
 
+        branded_path = os.path.join(tmpdir, "branded_reaction.mp4")
+        overlay_logo_on_video(local_path, "surajthoughts", branded_path)
+
         yt_res = youtube_upload_video(
-            file_path=local_path,
+            file_path=branded_path,
             title=title,
             description=description,
             default_language="en",
@@ -44,7 +48,7 @@ def main() -> None:
             page_id=FB_PAGE_SURAJSUMAN_REACTION,
             title=title,
             description=description,
-            file_path=local_path,
+            file_path=branded_path,
         )
 
     print(

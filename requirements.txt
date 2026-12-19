@@ -3,3 +3,4 @@ google-auth>=2.30.0
 google-auth-oauthlib>=1.2.0
 requests>=2.32.0
 deep-translator>=1.11.4
+Pillow>=10.4.0
