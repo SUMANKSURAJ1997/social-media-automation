@@ -1,0 +1,24 @@
+name: Daily 3x AI + Logo Posts for Instagram (@suraj_suman_suraj)
+
+on:
+  schedule:
+    # 09:00, 14:00, 20:00 IST (UTC+5:30)
+    - cron: "30 3,8,14 * * *"
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - run: pip install -r requirements.txt
+      - name: Run Daily Instagram AI + Logo Post
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          META_IG_ACCESS_TOKEN: ${{ secrets.META_IG_ACCESS_TOKEN }}
+        run: python -m automation.jobs.daily_ig_ai_posts

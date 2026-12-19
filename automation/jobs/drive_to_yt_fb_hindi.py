@@ -1,0 +1,91 @@
+"""Post oldest Google Drive video to YouTube (@surajsumansuraj-f5b) & Facebook (surajsumansuraj) in Hindi (no subtitles)."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import tempfile
+
+from automation.clients import (
+    drive_delete_file,
+    drive_download_file,
+    drive_list_videos,
+    meta_post_facebook_video,
+    translate_to_hindi,
+    youtube_upload_video,
+)
+from automation.config import (
+    FB_PAGE_SURAJSUMANSURAJ,
+    GDRIVE_SURAJ_VIDEOS_FOLDER_ID,
+)
+
+
+def build_hindi_title_and_description(filename: str | None) -> tuple[str, str]:
+    """Clean filename, translate to Hindi, and build Hindi YouTube/Facebook metadata (no subtitles)."""
+    clean = re.sub(r"\.[^/.]+$", "", filename or "New Video").strip()
+    clean = re.sub(
+        r"^\d+(\.\d+)?[KM]?\s*(views|shares)\s*·\s*\d+(\.\d+)?[KM]?\s*(reactions|comments)\s*",
+        "",
+        clean,
+        flags=re.IGNORECASE,
+    )
+    clean = re.sub(r"\s+", " ", clean).strip() or "नया वीडियो"
+    hindi_core = translate_to_hindi(clean)
+    title = f"{hindi_core[:92]}..." if len(hindi_core) > 95 else hindi_core
+    description = (
+        f"{hindi_core}\n\n"
+        "@surajsumansuraj-f5b को सब्सक्राइब करें और surajsumansuraj पेज को फॉलो करें!\n\n"
+        "#surajsumansuraj #shorts #viral #hindi"
+    )
+    return title, description
+
+
+def main() -> None:
+    """Execute the Drive -> YouTube & Facebook Hindi upload job."""
+    files = drive_list_videos(GDRIVE_SURAJ_VIDEOS_FOLDER_ID, page_size=20)
+    if not files:
+        print(json.dumps({"skipped": True, "reason": "no-videos-in-drive-folder"}))
+        return
+
+    chosen = files[0]
+    title, description = build_hindi_title_and_description(chosen.get("name"))
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        local_path = os.path.join(tmpdir, chosen.get("name") or f"{chosen['id']}.mp4")
+        drive_download_file(chosen["id"], local_path)
+
+        yt_res = youtube_upload_video(
+            file_path=local_path,
+            title=title,
+            description=description,
+            default_language="hi",
+            tags=["surajsumansuraj", "hindi", "shorts", "viral"],
+            refresh_token_env="GOOGLE_YT_SURAJ_F5B_REFRESH_TOKEN",
+        )
+        fb_res = meta_post_facebook_video(
+            page_id=FB_PAGE_SURAJSUMANSURAJ,
+            title=title,
+            description=description,
+            file_path=local_path,
+        )
+
+    drive_delete_file(chosen["id"])
+    print(
+        json.dumps(
+            {
+                "posted": True,
+                "deletedFromDrive": True,
+                "fileId": chosen["id"],
+                "fileName": chosen.get("name"),
+                "title": title,
+                "youtubeId": yt_res.get("id"),
+                "facebookResult": fb_res,
+            },
+            ensure_ascii=False,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,292 @@
+"""Shared API clients for Google Drive, YouTube, Meta Graph API, and free Gemini/Translation."""
+
+from __future__ import annotations
+
+import io
+import json
+import os
+import time
+from datetime import datetime, timezone, timedelta
+from typing import Any
+
+import requests
+from deep_translator import GoogleTranslator
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload, MediaIoBaseDownload
+
+IST = timezone(timedelta(hours=5, minutes=30))
+GRAPH_API_BASE = "https://graph.facebook.com/v21.0"
+
+
+def now_ist() -> datetime:
+    """Return current datetime in Asia/Kolkata (IST)."""
+    return datetime.now(IST)
+
+
+def get_google_credentials(
+    refresh_token_env: str = "GOOGLE_REFRESH_TOKEN",
+) -> Credentials:
+    """Build Google OAuth2 credentials from environment variables."""
+    client_id = os.environ["GOOGLE_CLIENT_ID"]
+    client_secret = os.environ["GOOGLE_CLIENT_SECRET"]
+    refresh_token = os.environ.get(refresh_token_env) or os.environ["GOOGLE_REFRESH_TOKEN"]
+    creds = Credentials(
+        token=None,
+        refresh_token=refresh_token,
+        token_uri="https://oauth2.googleapis.com/token",
+        client_id=client_id,
+        client_secret=client_secret,
+    )
+    creds.refresh(Request())
+    return creds
+
+
+def drive_service():
+    """Return an authenticated Google Drive v3 service client."""
+    return build("drive", "v3", credentials=get_google_credentials("GOOGLE_DRIVE_REFRESH_TOKEN" if os.environ.get("GOOGLE_DRIVE_REFRESH_TOKEN") else "GOOGLE_REFRESH_TOKEN"))
+
+
+def youtube_service(refresh_token_env: str = "GOOGLE_REFRESH_TOKEN"):
+    """Return an authenticated YouTube Data API v3 service client."""
+    return build("youtube", "v3", credentials=get_google_credentials(refresh_token_env))
+
+
+def drive_list_videos(folder_id: str, page_size: int = 20) -> list[dict[str, Any]]:
+    """List non-trashed video files in a Google Drive folder ordered oldest first."""
+    service = drive_service()
+    query = (
+        f"'{folder_id}' in parents and trashed = false "
+        "and mimeType contains 'video/'"
+    )
+    resp = (
+        service.files()
+        .list(
+            q=query,
+            fields="files(id, name, mimeType, size)",
+            orderBy="createdTime asc",
+            pageSize=page_size,
+        )
+        .execute()
+    )
+    return resp.get("files", [])
+
+
+def drive_share_public(file_id: str) -> str:
+    """Make a Google Drive file publicly readable via link and return direct download URL."""
+    service = drive_service()
+    service.permissions().create(
+        fileId=file_id,
+        body={"type": "anyone", "role": "reader"},
+    ).execute()
+    return f"https://drive.google.com/uc?export=download&id={file_id}"
+
+
+def drive_download_file(file_id: str, dest_path: str) -> str:
+    """Download a Google Drive file to disk."""
+    service = drive_service()
+    request = service.files().get_media(fileId=file_id)
+    with io.FileIO(dest_path, "wb") as fh:
+        downloader = MediaIoBaseDownload(fh, request)
+        done = False
+        while not done:
+            _, done = downloader.next_chunk()
+    return dest_path
+
+
+def drive_delete_file(file_id: str) -> None:
+    """Permanently delete a file from Google Drive."""
+    service = drive_service()
+    service.files().delete(fileId=file_id).execute()
+
+
+def youtube_upload_video(
+    file_path: str,
+    title: str,
+    description: str,
+    default_language: str = "en",
+    tags: list[str] | None = None,
+    refresh_token_env: str = "GOOGLE_REFRESH_TOKEN",
+) -> dict[str, Any]:
+    """Upload a local video file to YouTube without subtitles."""
+    yt = youtube_service(refresh_token_env)
+    snippet: dict[str, Any] = {
+        "title": title[:100],
+        "description": description[:5000],
+        "defaultLanguage": default_language,
+        "defaultAudioLanguage": default_language,
+        "categoryId": "22",
+    }
+    if tags:
+        snippet["tags"] = tags
+
+    body = {
+        "snippet": snippet,
+        "status": {
+            "privacyStatus": "public",
+            "selfDeclaredMadeForKids": False,
+        },
+    }
+    media = MediaFileUpload(file_path, chunksize=-1, resumable=True)
+    request = yt.videos().insert(part="snippet,status", body=body, media_body=media)
+    response = None
+    while response is None:
+        _, response = request.next_chunk()
+    return response
+
+
+def _meta_page_token(page_id: str) -> str:
+    """Resolve a page-specific token from META_PAGE_TOKENS_JSON or fallback to META_ACCESS_TOKEN."""
+    tokens_json = os.environ.get("META_PAGE_TOKENS_JSON", "").strip()
+    if tokens_json:
+        mapping = json.loads(tokens_json)
+        if page_id in mapping:
+            return mapping[page_id]
+    return os.environ["META_ACCESS_TOKEN"]
+
+
+def meta_post_facebook_text(page_id: str, message: str) -> dict[str, Any]:
+    """Publish a text post to a Facebook Page."""
+    token = _meta_page_token(page_id)
+    resp = requests.post(
+        f"{GRAPH_API_BASE}/{page_id}/feed",
+        data={"message": message, "access_token": token},
+        timeout=60,
+    )
+    resp.raise_for_status()
+    return resp.json()
+
+
+def meta_post_facebook_photo(page_id: str, image_url: str, caption: str) -> dict[str, Any]:
+    """Publish a photo post to a Facebook Page."""
+    token = _meta_page_token(page_id)
+    resp = requests.post(
+        f"{GRAPH_API_BASE}/{page_id}/photos",
+        data={"url": image_url, "caption": caption, "access_token": token},
+        timeout=60,
+    )
+    resp.raise_for_status()
+    return resp.json()
+
+
+def meta_post_facebook_video(
+    page_id: str,
+    title: str,
+    description: str,
+    file_url: str | None = None,
+    file_path: str | None = None,
+) -> dict[str, Any]:
+    """Publish a video to a Facebook Page from URL or local file."""
+    token = _meta_page_token(page_id)
+    url = f"{GRAPH_API_BASE}/{page_id}/videos"
+    data = {"title": title, "description": description, "access_token": token}
+    if file_path:
+        with open(file_path, "rb") as fh:
+            resp = requests.post(url, data=data, files={"source": fh}, timeout=300)
+    elif file_url:
+        data["file_url"] = file_url
+        resp = requests.post(url, data=data, timeout=180)
+    else:
+        raise ValueError("Either file_url or file_path must be provided.")
+    resp.raise_for_status()
+    return resp.json()
+
+
+def _wait_ig_container(ig_user_id: str, creation_id: str, token: str, max_wait_s: int = 180) -> None:
+    """Poll Instagram media container until FINISHED."""
+    deadline = time.time() + max_wait_s
+    while time.time() < deadline:
+        res = requests.get(
+            f"{GRAPH_API_BASE}/{creation_id}",
+            params={"fields": "status_code", "access_token": token},
+            timeout=30,
+        )
+        res.raise_for_status()
+        status = res.json().get("status_code")
+        if status == "FINISHED":
+            return
+        if status in {"ERROR", "EXPIRED"}:
+            raise RuntimeError(f"Instagram media container failed with status={status}")
+        time.sleep(5)
+    raise TimeoutError("Timed out waiting for Instagram media container.")
+
+
+def meta_publish_instagram_photo(ig_user_id: str, image_url: str, caption: str) -> dict[str, Any]:
+    """Publish a photo post to an Instagram Business account."""
+    token = os.environ.get("META_IG_ACCESS_TOKEN") or os.environ["META_ACCESS_TOKEN"]
+    create_resp = requests.post(
+        f"{GRAPH_API_BASE}/{ig_user_id}/media",
+        data={"image_url": image_url, "caption": caption, "access_token": token},
+        timeout=60,
+    )
+    create_resp.raise_for_status()
+    creation_id = create_resp.json()["id"]
+    _wait_ig_container(ig_user_id, creation_id, token, max_wait_s=60)
+    pub_resp = requests.post(
+        f"{GRAPH_API_BASE}/{ig_user_id}/media_publish",
+        data={"creation_id": creation_id, "access_token": token},
+        timeout=60,
+    )
+    pub_resp.raise_for_status()
+    return pub_resp.json()
+
+
+def meta_publish_instagram_reel(ig_user_id: str, video_url: str, caption: str) -> dict[str, Any]:
+    """Publish a Reel to an Instagram Business account."""
+    token = os.environ.get("META_IG_ACCESS_TOKEN") or os.environ["META_ACCESS_TOKEN"]
+    create_resp = requests.post(
+        f"{GRAPH_API_BASE}/{ig_user_id}/media",
+        data={
+            "media_type": "REELS",
+            "video_url": video_url,
+            "caption": caption,
+            "share_to_feed": "true",
+            "access_token": token,
+        },
+        timeout=60,
+    )
+    create_resp.raise_for_status()
+    creation_id = create_resp.json()["id"]
+    _wait_ig_container(ig_user_id, creation_id, token, max_wait_s=180)
+    pub_resp = requests.post(
+        f"{GRAPH_API_BASE}/{ig_user_id}/media_publish",
+        data={"creation_id": creation_id, "access_token": token},
+        timeout=60,
+    )
+    pub_resp.raise_for_status()
+    return pub_resp.json()
+
+
+def translate_to_hindi(text: str) -> str:
+    """Translate text to Hindi for free via GoogleTranslator, returning original on error."""
+    cleaned = text.strip()
+    if not cleaned:
+        return cleaned
+    try:
+        return GoogleTranslator(source="auto", target="hi").translate(cleaned) or cleaned
+    except Exception:
+        return cleaned
+
+
+def generate_ai_text(prompt: str, fallback: str) -> str:
+    """Generate text using free-tier Gemini API if GEMINI_API_KEY is set, else fallback."""
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return fallback
+    try:
+        resp = requests.post(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
+            params={"key": api_key},
+            json={"contents": [{"parts": [{"text": prompt}]}]},
+            timeout=45,
+        )
+        resp.raise_for_status()
+        candidates = resp.json().get("candidates", [])
+        if candidates:
+            parts = candidates[0].get("content", {}).get("parts", [])
+            if parts and parts[0].get("text"):
+                return parts[0]["text"].strip()
+    except Exception:
+        pass
+    return fallback
