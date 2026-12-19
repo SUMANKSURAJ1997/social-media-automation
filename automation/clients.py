@@ -136,14 +136,48 @@ def youtube_upload_video(
     return response
 
 
+_PAGE_TOKEN_CACHE: dict[str, str] | None = None
+
+
+def _load_page_tokens(user_token: str) -> dict[str, str]:
+    """Fetch Page Access Tokens from /me/accounts using a Meta User Access Token."""
+    global _PAGE_TOKEN_CACHE
+    if _PAGE_TOKEN_CACHE is not None:
+        return _PAGE_TOKEN_CACHE
+    tokens: dict[str, str] = {}
+    url: str | None = f"{GRAPH_API_BASE}/me/accounts"
+    params: dict[str, str] | None = {
+        "fields": "id,access_token",
+        "limit": "100",
+        "access_token": user_token,
+    }
+    try:
+        while url:
+            resp = requests.get(url, params=params, timeout=30)
+            if not resp.ok:
+                break
+            payload = resp.json()
+            for item in payload.get("data", []):
+                if item.get("id") and item.get("access_token"):
+                    tokens[str(item["id"])] = str(item["access_token"])
+            url = payload.get("paging", {}).get("next")
+            params = None
+    except Exception:
+        pass
+    _PAGE_TOKEN_CACHE = tokens
+    return tokens
+
+
 def _meta_page_token(page_id: str) -> str:
-    """Resolve a page-specific token from META_PAGE_TOKENS_JSON or fallback to META_ACCESS_TOKEN."""
+    """Resolve a Page Access Token via META_PAGE_TOKENS_JSON, /me/accounts, or META_ACCESS_TOKEN."""
     tokens_json = os.environ.get("META_PAGE_TOKENS_JSON", "").strip()
     if tokens_json:
         mapping = json.loads(tokens_json)
         if page_id in mapping:
             return mapping[page_id]
-    return os.environ["META_ACCESS_TOKEN"]
+    user_token = os.environ["META_ACCESS_TOKEN"]
+    page_tokens = _load_page_tokens(user_token)
+    return page_tokens.get(page_id, user_token)
 
 
 def meta_post_facebook_text(page_id: str, message: str) -> dict[str, Any]:
