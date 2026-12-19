@@ -11,6 +11,9 @@ import requests
 from automation.branding import overlay_logo_on_video
 from automation.clients import meta_post_facebook_video, youtube_upload_video
 from automation.config import FB_PAGE_SURAJSUMAN_REACTION
+from automation.history import compute_sha256, is_duplicate_sha256, record_account_upload
+
+ACCOUNT_SLUG = "surajthoughts"
 
 
 def main() -> None:
@@ -33,6 +36,11 @@ def main() -> None:
                     if chunk:
                         fh.write(chunk)
 
+        sha256_hex = compute_sha256(local_path)
+        if is_duplicate_sha256(ACCOUNT_SLUG, sha256_hex):
+            print(json.dumps({"skipped": True, "reason": "duplicate-sha256", "title": title}))
+            return
+
         branded_path = os.path.join(tmpdir, "branded_reaction.mp4")
         overlay_logo_on_video(local_path, "surajthoughts", branded_path)
 
@@ -50,6 +58,8 @@ def main() -> None:
             description=description,
             file_path=branded_path,
         )
+
+    record_account_upload(ACCOUNT_SLUG, None, title, sha256_hex, title)
 
     print(
         json.dumps(

@@ -24,6 +24,8 @@ on:
 jobs:
   upload:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -44,3 +46,9 @@ jobs:
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
           META_PAGE_TOKENS_JSON: ${{ secrets.META_PAGE_TOKENS_JSON }}
         run: python -m automation.jobs.reaction_video_upload
+      - name: Persist upload history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add history/
+          git diff --cached --quiet || (git commit -m "chore: update upload history [skip ci]" && git push)
