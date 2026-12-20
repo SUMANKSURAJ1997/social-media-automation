@@ -36,6 +36,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Upload Reaction Video
         env:
+          YOUTUBE_ONLY: "true"
           VIDEO_URL: ${{ inputs.video_url }}
           VIDEO_TITLE: ${{ inputs.title }}
           VIDEO_DESCRIPTION: ${{ inputs.description }}

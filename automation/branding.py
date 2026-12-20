@@ -55,7 +55,7 @@ def overlay_logo_on_video(
     slug: str,
     output_path: str,
 ) -> str:
-    """Overlay the account's circular logo onto the top-right corner of a video/Short."""
+    """Overlay the account's circular logo onto the top-left corner of a video/Short."""
     with tempfile.TemporaryDirectory() as tmpdir:
         logo_src = resolve_logo_path(slug, tmpdir)
         circle_png = make_circular_logo_png(
@@ -71,7 +71,7 @@ def overlay_logo_on_video(
             "-filter_complex",
             "[1:v][0:v]scale2ref=w='max(72,min(150,main_w*0.14))':h=ow/mdar[wm][base];"
             "[wm]format=rgba,colorchannelmixer=aa=0.90[wm_a];"
-            "[base][wm_a]overlay=W-w-20:20",
+            "[base][wm_a]overlay=20:20",
             "-c:v",
             "libx264",
             "-preset",

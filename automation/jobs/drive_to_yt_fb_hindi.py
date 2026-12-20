@@ -80,12 +80,17 @@ def main() -> None:
             tags=["surajsumansuraj", "hindi", "shorts", "viral"],
             refresh_token_env="GOOGLE_YT_SURAJ_F5B_REFRESH_TOKEN",
         )
-        fb_res = meta_post_facebook_video(
-            page_id=FB_PAGE_SURAJSUMANSURAJ,
-            title=title,
-            description=description,
-            file_path=branded_path,
-        )
+        fb_res: dict[str, object] | None = None
+        if os.environ.get("YOUTUBE_ONLY", "").lower() != "true":
+            try:
+                fb_res = meta_post_facebook_video(
+                    page_id=FB_PAGE_SURAJSUMANSURAJ,
+                    title=title,
+                    description=description,
+                    file_path=branded_path,
+                )
+            except Exception as exc:
+                fb_res = {"skipped": True, "error": str(exc)}
 
     record_account_upload(ACCOUNT_SLUG, chosen["id"], chosen.get("name"), sha256_hex, title)
     drive_mark_uploaded(chosen["id"])
