@@ -17,6 +17,7 @@ jobs:
         with:
           python-version: "3.11"
           cache: "pip"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: pip install -r requirements.txt
       - name: Run Drive -> YouTube (@surajsumansuraj-f5b) & Facebook (surajsumansuraj)
         env:
