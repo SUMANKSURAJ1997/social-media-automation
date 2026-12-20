@@ -162,6 +162,33 @@ def drive_upload_file(file_path: str, name: str, folder_id: str, mime_type: str 
     return str(created["id"])
 
 
+def drive_get_or_create_folder(folder_name: str) -> str:
+    """Find a top-level Google Drive folder by name or create it, returning its folder ID."""
+    service = drive_service()
+    safe_name = folder_name.replace("'", "\\'")
+    resp = (
+        service.files()
+        .list(
+            q=f"name = '{safe_name}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false",
+            fields="files(id, name)",
+            pageSize=5,
+        )
+        .execute()
+    )
+    files = resp.get("files", [])
+    if files:
+        return str(files[0]["id"])
+    created = (
+        service.files()
+        .create(
+            body={"name": folder_name, "mimeType": "application/vnd.google-apps.folder"},
+            fields="id",
+        )
+        .execute()
+    )
+    return str(created["id"])
+
+
 def youtube_upload_video(
     file_path: str,
     title: str,

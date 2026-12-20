@@ -1,0 +1,27 @@
+name: Daily YouTube Monetization Flowchart -> Google Drive (10:00 PM IST)
+
+on:
+  schedule:
+    # 10:00 PM IST = 16:30 UTC
+    - cron: "30 16 * * *"
+  workflow_dispatch:
+
+jobs:
+  upload-flowchart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - run: sudo apt-get update && sudo apt-get install -y fonts-dejavu-core
+      - run: pip install -r requirements.txt
+      - name: Generate & Upload 10 PM Monetization Flowchart to Google Drive
+        env:
+          RUN_MODE: flowchart
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          GOOGLE_DRIVE_REFRESH_TOKEN: ${{ secrets.GOOGLE_DRIVE_REFRESH_TOKEN }}
+        run: python -m automation.jobs.daily_yt_progress_and_flowchart
