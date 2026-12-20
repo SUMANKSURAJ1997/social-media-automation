@@ -315,6 +315,272 @@ CHANNEL_CONFIGS = {
             },
         ],
     },
+    "wild_wonders": {
+        "brand_slug": "animal_life",
+        "voice": "en-US-GuyNeural",
+        "lang": "en",
+        "token_env": "GOOGLE_YT_WILDWONDERS_REFRESH_TOKEN",
+        "tags": ["wildlife", "nature", "animals", "documentary", "wildwondersdaily"],
+        "episodes": [
+            {
+                "title": "How Extreme Mountain Animals Survive Vertical Cliffs and Freezing Storms",
+                "description": (
+                    "Ever wonder how mountain goats and snow leopards survive 160-foot vertical cliffs where one slip is fatal? "
+                    "Discover the biology and survival engineering behind nature's toughest climbers.\n\n"
+                    "Which animal's survival skill amazes you most? Share your opinion in the comments!\n\n"
+                    "#wildlife #nature #animals #wildwondersdaily"
+                ),
+                "sections": [
+                    {
+                        "heading": "Hook: Survival on a Two-Inch Ledge",
+                        "on_screen": "Mountain goats climb near-vertical dams and cliffs with zero safety gear.",
+                        "image_query": "mountain goat cliff rock",
+                        "narration": (
+                            "Most wildlife clips look impressive for five seconds, but the real story is how these animals "
+                            "survive places where humans cannot even stand. High in the Rockies and Himalayas, mountain goats "
+                            "walk calmly across two-inch rock ledges above thousand-foot drops."
+                        ),
+                    },
+                    {
+                        "heading": "The Adaptation: Split Rubber-Like Hooves",
+                        "on_screen": "Two independent toes grip tiny rock cracks like natural climbing shoes.",
+                        "image_query": "alpine mountain peaks snow",
+                        "narration": (
+                            "Their secret is specialized hoof anatomy. Each hoof has two flexible toes that spread apart "
+                            "and wrap around microscopic rock edges, while a soft inner pad acts like high-friction rubber."
+                        ),
+                    },
+                    {
+                        "heading": "Predator & Prey: Snow Leopard Precision",
+                        "on_screen": "A 50-foot leap and a tail built for mid-air balance.",
+                        "image_query": "snow leopard wildlife mountain",
+                        "narration": (
+                            "Right behind them is the snow leopard, using a thick tail nearly as long as its body "
+                            "as a counterbalance while sprinting across steep, icy ridges at high altitude."
+                        ),
+                    },
+                    {
+                        "heading": "Your Opinion? (Comment Below)",
+                        "on_screen": "Which mountain animal has the smartest survival adaptation? Comment below!",
+                        "image_query": "eagle flying mountain valley",
+                        "narration": (
+                            "Nature solves impossible engineering problems every single day. "
+                            "Which wild animal's survival skill amazes you the most? Drop your opinion in the comments "
+                            "and subscribe to Wild Wonder's Daily for more real wildlife stories."
+                        ),
+                    },
+                ],
+            },
+        ],
+    },
+    "wealth_wise": {
+        "brand_slug": "wealthwise",
+        "voice": "en-US-AndrewNeural",
+        "lang": "en",
+        "token_env": "GOOGLE_YT_WEALTHWISE_REFRESH_TOKEN",
+        "tags": ["personalfinance", "savingmoney", "moneymindset", "wealthwise", "investing"],
+        "episodes": [
+            {
+                "title": "5 Psychological Money Traps Quietly Keeping Smart People Broke",
+                "description": (
+                    "Earning more money doesn't automatically build savings if hidden psychological traps drain your paycheck. "
+                    "Here are 5 practical money habits in plain English to stop month-end stress.\n\n"
+                    "Which money trap do you see most often? Share your view in the comments!\n\n"
+                    "#personalfinance #moneymindset #wealthwise"
+                ),
+                "sections": [
+                    {
+                        "heading": "Hook: Why Higher Income Still Leaves Zero Savings",
+                        "on_screen": "When your income rises, lifestyle creep quietly rises right beside it.",
+                        "image_query": "wallet money budget desk",
+                        "narration": (
+                            "Have you noticed how people who earn twice as much as they did five years ago still feel "
+                            "just as stressed before payday? The problem is rarely income alone — it's five silent "
+                            "psychological traps that drain your bank account before you notice."
+                        ),
+                    },
+                    {
+                        "heading": "Trap 1 & 2: Frictionless Payments & False Discounts",
+                        "on_screen": "Tap-to-pay removes spending pain; '50% off' still costs 100% of what you didn't need.",
+                        "image_query": "smartphone contactless payment store",
+                        "narration": (
+                            "First, digital tap-to-pay removes the physical feeling of handing over cash, making small "
+                            "impulse buys effortless. Second, fake urgency sales trick your brain into thinking you saved "
+                            "money on things you never planned to buy."
+                        ),
+                    },
+                    {
+                        "heading": "The Fix: Pay Yourself First Automation",
+                        "on_screen": "Move 20% to savings on payday before spending a single dollar.",
+                        "image_query": "piggy bank savings jar coins",
+                        "narration": (
+                            "The simplest fix is automatic transfer on payday. Move your savings first, and live freely "
+                            "on whatever remains without guilt or complex spreadsheets."
+                        ),
+                    },
+                    {
+                        "heading": "Your Opinion? (Comment Below)",
+                        "on_screen": "Which expense drains your monthly budget fastest? Comment below!",
+                        "image_query": "financial chart growth notebook",
+                        "narration": (
+                            "Building wealth is mostly behavior, not complex math. "
+                            "Which monthly expense is the hardest for you to cut back on? Share your opinion below "
+                            "and subscribe to Wealth Wise for practical weekly breakdowns."
+                        ),
+                    },
+                ],
+            },
+        ],
+    },
+    "unsolved_science": {
+        "brand_slug": "unsolved_science",
+        "voice": "en-US-AndrewNeural",
+        "lang": "en",
+        "token_env": "GOOGLE_YT_UNSOLVED_REFRESH_TOKEN",
+        "tags": ["science", "neuroscience", "space", "mystery", "unsolvedscience"],
+        "episodes": [
+            {
+                "title": "5 Weird Tricks Your Brain Plays on You in Total Darkness",
+                "description": (
+                    "Ever heard your name in fan noise or seen faint shapes in a pitch-dark room? "
+                    "Science explains why your brain invents sights and sounds when sensory input drops.\n\n"
+                    "Have you ever experienced this in the dark? Tell us in the comments!\n\n"
+                    "#science #neuroscience #unsolvedscience #mystery"
+                ),
+                "sections": [
+                    {
+                        "heading": "Hook: Why Darkness Makes Your Brain Hallucinate",
+                        "on_screen": "When your eyes get zero light, your visual cortex starts guessing.",
+                        "image_query": "night forest darkness stars",
+                        "narration": (
+                            "Stand in a pitch-black room for ten minutes and something strange happens: your brain "
+                            "begins generating faint flashes, shadows, or even sounds like your own name in white noise. "
+                            "You aren't imagining things — it's real neuroscience."
+                        ),
+                    },
+                    {
+                        "heading": "The Science: Pattern-Seeking Under Low Input",
+                        "on_screen": "Your brain prefers a false alarm over missing a real threat.",
+                        "image_query": "human brain neuron science",
+                        "narration": (
+                            "Called pareidolia and sensory deprivation adaptation, your brain is wired to predict "
+                            "faces and voices out of random noise. Evolution favored ancestors who heard a rustle "
+                            "and assumed danger over those who ignored it."
+                        ),
+                    },
+                    {
+                        "heading": "Your Opinion? (Comment Below)",
+                        "on_screen": "Have you ever heard your name in shower or fan noise? Share below!",
+                        "image_query": "deep space nebula galaxy",
+                        "narration": (
+                            "Your brain is constantly filling in blanks behind the scenes. "
+                            "Have you ever experienced an eerie trick in total darkness or white noise? "
+                            "Share your story in the comments and subscribe to UnsolvedScience_Suraj."
+                        ),
+                    },
+                ],
+            },
+        ],
+    },
+    "fifalife": {
+        "brand_slug": "football_fifa",
+        "voice": "en-US-GuyNeural",
+        "lang": "en",
+        "token_env": "GOOGLE_YT_FIFALIFE_REFRESH_TOKEN",
+        "tags": ["football", "soccer", "championsleague", "worldcup", "fifalife"],
+        "episodes": [
+            {
+                "title": "Why One Tactical Switch Changes Entire Champions League Knockout Ties",
+                "description": (
+                    "Forget 15-minute highlights — here is how modern managers invert fullbacks and press triggers "
+                    "to flip knockout matches in minutes.\n\n"
+                    "Who is the smartest tactical manager in football right now? Drop your opinion below!\n\n"
+                    "#football #championsleague #tactics #fifalife"
+                ),
+                "sections": [
+                    {
+                        "heading": "Hook: How Matches Are Won Before Half-Time",
+                        "on_screen": "One midfield overload can neutralize a world-class attack.",
+                        "image_query": "football stadium night pitch",
+                        "narration": (
+                            "When a knockout tie suddenly flips in twenty minutes, fans often blame fitness or luck. "
+                            "Look closer at the touchline and you'll usually spot one subtle tactical adjustment "
+                            "creating an extra man in midfield."
+                        ),
+                    },
+                    {
+                        "heading": "The Breakdown: Inverted Fullbacks & Press Traps",
+                        "on_screen": "Stepping a defender into midfield locks down counter-attacks.",
+                        "image_query": "soccer ball grass pitch",
+                        "narration": (
+                            "By tucking one fullback inside next to the holding midfielder, teams build a three-versus-two "
+                            "central advantage, cutting off passing lanes before the opponent's wingers ever touch the ball."
+                        ),
+                    },
+                    {
+                        "heading": "Your Opinion? (Comment Below)",
+                        "on_screen": "Which club plays the smartest tactics this season? Comment below!",
+                        "image_query": "soccer trophy stadium lights",
+                        "narration": (
+                            "Tactics decide margins at the highest level. "
+                            "Who do you think is the sharpest tactical manager in world football right now? "
+                            "Drop your opinion in the comments and subscribe to fifalife."
+                        ),
+                    },
+                ],
+            },
+        ],
+    },
+    "the_wealth_lab": {
+        "brand_slug": "the_wealth_lab",
+        "voice": "en-US-AndrewNeural",
+        "lang": "en",
+        "token_env": "GOOGLE_YT_WEALTHLAB_REFRESH_TOKEN",
+        "tags": ["investing", "compounding", "indexfunds", "thewealthlab", "personalfinance"],
+        "episodes": [
+            {
+                "title": "The First $100K Math: Why Compounding Feels Slow at First (And Explodes Later)",
+                "description": (
+                    "Why does saving your first $100,000 feel painfully slow while the next $100,000 arrives in half the time? "
+                    "Here is the exact compounding math every long-term investor should understand.\n\n"
+                    "What investing milestone are you aiming for next? Share your view below!\n\n"
+                    "#investing #compounding #thewealthlab #finance"
+                ),
+                "sections": [
+                    {
+                        "heading": "Hook: Why Early Investing Feels Broken",
+                        "on_screen": "In years 1 to 5, your contributions do 85% of the heavy lifting.",
+                        "image_query": "stock market chart financial data",
+                        "narration": (
+                            "Most beginners quit investing in year two or three because their portfolio barely seems "
+                            "to move. The math isn't broken — compounding is back-loaded, and the first milestone "
+                            "is always the hardest climb."
+                        ),
+                    },
+                    {
+                        "heading": "The Math: Contributions vs Compounding Engine",
+                        "on_screen": "At 8% annual return, $100K generates $8,000/year on its own.",
+                        "image_query": "calculator financial planning desk",
+                        "narration": (
+                            "When you start with ten thousand dollars, an eight percent return adds only eight hundred "
+                            "dollars a year. Once you cross one hundred thousand, that exact same return adds eight thousand "
+                            "dollars automatically — and keeps accelerating."
+                        ),
+                    },
+                    {
+                        "heading": "Your Opinion? (Comment Below)",
+                        "on_screen": "Which investing habit helped you stay consistent? Share below!",
+                        "image_query": "city skyline sunset finance",
+                        "narration": (
+                            "Time and low fees beat chasing hype every single decade. "
+                            "What is the biggest lesson you've learned about compounding so far? "
+                            "Share your opinion in the comments and subscribe to The Wealth Lab."
+                        ),
+                    },
+                ],
+            },
+        ],
+    },
 }
 
 
