@@ -34,18 +34,20 @@ def build_hindi_title_and_description(filename: str | None) -> tuple[str, str]:
     """Clean filename, translate to Hindi, and build Hindi YouTube/Facebook metadata (no subtitles)."""
     clean = re.sub(r"\.[^/.]+$", "", filename or "New Video").strip()
     clean = re.sub(
-        r"^\d+(\.\d+)?[KM]?\s*(views|shares)\s*·\s*\d+(\.\d+)?[KM]?\s*(reactions|comments)\s*",
+        r"^\d+(\.\d+)?[KM]?\s*(views|shares|likes|reactions|comments)(\s*·\s*\d+(\.\d+)?[KM]?\s*(views|shares|likes|reactions|comments))*\s*",
         "",
         clean,
         flags=re.IGNORECASE,
     )
+    clean = re.sub(r"#\S+", "", clean)
+    clean = re.sub(r"\bReCod[e]?(\s*Mind)?\s*$", "", clean, flags=re.IGNORECASE)
     clean = re.sub(r"\s+", " ", clean).strip() or "नया वीडियो"
     hindi_core = translate_to_hindi(clean)
     title = f"{hindi_core[:92]}..." if len(hindi_core) > 95 else hindi_core
     description = (
         f"{hindi_core}\n\n"
-        "@surajsumansuraj-f5b को सब्सक्राइब करें और surajsumansuraj पेज को फॉलो करें!\n\n"
-        "#surajsumansuraj #shorts #viral #hindi"
+        "@surajsumansuraj-f5b को सब्सक्राइब करें और कमेंट में अपनी राय बताएं!\n\n"
+        "#surajsumansuraj #shorts #hindi"
     )
     return title, description
 

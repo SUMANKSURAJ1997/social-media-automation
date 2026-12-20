@@ -14,19 +14,19 @@ During this 1-week sprint, **all Facebook & Instagram GitHub Actions workflows a
 
 ---
 
-## Weekly Targets Across All 9 YouTube Accounts
+## Weekly Targets & Staggered Upload Timings (IST)
 
-| Priority | Channel | Handle | Language | Weekly Target | Top-Left Logo |
-| :---: | :--- | :--- | :--- | :--- | :--- |
-| **1** | **Wild Wonder's Daily** | `@wildwondersdaily_suraj` | Global English | 7 Shorts + 3 Long-Form (5–7m) | `animal_life.jpg` |
-| **1** | **UnsolvedScience_Suraj** | `@unsolvedscience_suraj` | Global English | 7 Shorts + 3 Long-Form (6–8m) | `unsolved_science.jpg` |
-| **2** | **Wealth Wise** | `@wealthwise_suraj` | Global English *(fix Hinglish)* | 7 Shorts + 2 Long-Form (5–7m) | `wealthwise.jpg` |
-| **2** | **surajsumansuraj** | `@surajsumansuraj-f5b` | Hindi (no subtitles) | Automated via Drive (4x/day slots) | Shared brand logo |
-| **2** | **Surajthoughts** | `@surajthoughts` | Global English | 7 Shorts (real reaction/mindset) | Shared brand logo |
-| **3** | **fifalife** | `@fifalife-suraj` | Global English | 7 Shorts + custom thumbnails | `football_fifa.jpg` |
-| **3** | **The Wealth Lab** | `@thewealthlab-suraj` | Global English | 7 Shorts + 2 Long-Form (6–8m) | `the_wealth_lab.jpg` |
-| **3** | **Psychology Simplified** | `@PsychologyIsSimplified` | Global English | 7 Shorts + 2 Long-Form (5–7m) | `psychology_simplified.jpg` |
-| **3** | **Miko** | `@MikoIf` | Global English | 3–5 Long/Shorts storytelling | `miko.jpg` |
+| Priority | Channel | Handle | Language | Daily Short Time (IST) | Long-Form Time (3x/Week, IST) | Top-Left Logo |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- |
+| **1** | **Wild Wonder's Daily** | `@wildwondersdaily_suraj` | Global English | **1:30 PM IST** | **9:00 PM IST** (Mon/Wed/Fri) | `animal_life.jpg` |
+| **1** | **UnsolvedScience_Suraj** | `@unsolvedscience_suraj` | Global English | **6:30 PM IST** | **9:30 PM IST** (Tue/Thu/Sat) | `unsolved_science.jpg` |
+| **2** | **Wealth Wise** | `@wealthwise_suraj` | Global English *(fix Hinglish)* | **6:00 PM IST** | **8:30 PM IST** (Mon/Wed/Fri) | `wealthwise.jpg` |
+| **2** | **surajsumansuraj** | `@surajsumansuraj-f5b` | Hindi (no subtitles) | **9:30 AM, 1:30 PM, 6:30 PM, 9:30 PM** *(auto)* | — | Shared brand logo |
+| **2** | **Surajthoughts** | `@surajthoughts` | Global English | **5:00 PM IST** | — | Shared brand logo |
+| **3** | **fifalife** | `@fifalife-suraj` | Global English | **8:00 PM IST** | **9:30 PM IST** (Tue/Thu/Sat) | `football_fifa.jpg` |
+| **3** | **The Wealth Lab** | `@thewealthlab-suraj` | Global English | **7:00 PM IST** | **9:00 PM IST** (Mon/Wed/Fri) | `the_wealth_lab.jpg` |
+| **3** | **Psychology Simplified** | `@PsychologyIsSimplified` | Global English | **7:30 PM IST** | **8:30 PM IST** (Tue/Thu/Sat) | `psychology_simplified.jpg` |
+| **3** | **Miko** | `@MikoIf` | Global English | **6:30 PM / 8:30 PM IST** | **8:30 PM IST** | `miko.jpg` |
 
 ---
 
