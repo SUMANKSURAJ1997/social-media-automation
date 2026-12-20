@@ -6,8 +6,11 @@ import json
 import os
 import tempfile
 
+import requests
+
 from automation.clients import now_ist, youtube_upload_video
 from automation.history import compute_sha256, is_duplicate_sha256, load_account_history, record_account_upload
+from automation.longform_episodes import EXTRA_EPISODES
 from automation.longform_generator import build_longform_video
 
 CHANNEL_CONFIGS = {
@@ -584,17 +587,57 @@ CHANNEL_CONFIGS = {
 }
 
 
+def generate_dynamic_episode(
+    account_slug: str,
+    cfg: dict[str, object],
+    used_titles: set[str],
+) -> dict[str, object] | None:
+    """Generate a fresh structured episode via Gemini API if GEMINI_API_KEY is configured."""
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return None
+    lang_label = "Hindi (conversational Roman-script Hinglish narration)" if cfg["lang"] == "hi" else "Global English"
+    prompt = (
+        f"Create 1 original YouTube long-form video script JSON for channel '{account_slug}' in {lang_label}. "
+        f"Do NOT repeat any of these titles: {sorted(used_titles)[-10:]}. "
+        "Structure: Hook (audience's common problem) -> Why it happens -> 2-3 clear steps -> Opinion CTA. "
+        'Return ONLY valid JSON: {"title": "...", "description": "...", "sections": ['
+        '{"heading": "...", "on_screen": "...", "image_query": "2-4 english photo keywords", "narration": "..."}]}'
+    )
+    try:
+        resp = requests.post(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
+            params={"key": api_key},
+            json={
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"responseMimeType": "application/json"},
+            },
+            timeout=45,
+        )
+        resp.raise_for_status()
+        text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+        ep = json.loads(text)
+        if ep.get("title") and ep.get("sections") and ep["title"].strip().lower() not in used_titles:
+            return ep
+    except Exception:
+        return None
+    return None
+
+
 def main() -> None:
     """Generate and upload the next unseen long-form episode for the requested channel."""
     account_slug = os.environ["ACCOUNT_SLUG"].strip()
     cfg = CHANNEL_CONFIGS[account_slug]
+    all_episodes = list(cfg["episodes"]) + EXTRA_EPISODES.get(account_slug, [])
     history = load_account_history(account_slug)
     used_titles = {str(r.get("title", "")).strip().lower() for r in history}
 
     episode = next(
-        (ep for ep in cfg["episodes"] if ep["title"].strip().lower() not in used_titles),
+        (ep for ep in all_episodes if ep["title"].strip().lower() not in used_titles),
         None,
     )
+    if not episode:
+        episode = generate_dynamic_episode(account_slug, cfg, used_titles)
     if not episode:
         print(json.dumps({"skipped": True, "reason": "all-planned-episodes-uploaded", "account": account_slug}))
         return
