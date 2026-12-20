@@ -17,15 +17,62 @@ from automation.clients import drive_get_or_create_folder, drive_upload_file, no
 DRIVE_FOLDER_NAME = "YouTube Progress & Flowcharts"
 
 CHANNELS = [
-    ("Wild Wonder's Daily", "@wildwondersdaily_suraj", "UCDjUnkht0HUXCnyEJghBgpA", "Tier 1 (High)"),
-    ("UnsolvedScience_Suraj", "@unsolvedscience_suraj", "UCBtsvnUdmNA2JZHCq5Fhy5Q", "Tier 1 (High)"),
-    ("Wealth Wise", "@wealthwise_suraj", "UCj-N9ruZT-znTWPp1c_q6SQ", "Tier 2 (Medium)"),
-    ("surajsumansuraj", "@surajsumansuraj-f5b", "UCRxPzN4WtxHqeQw0I2hJaaw", "Tier 2 (Medium)"),
-    ("Surajthoughts", "@surajthoughts", "UCRgsMbrQxx5taF40M9tONiA", "Tier 2 (Medium)"),
-    ("fifalife", "@fifalife-suraj", "UCtA_SV-25hvz4p0P-YD2wPA", "Tier 3 (Early)"),
-    ("The Wealth Lab", "@thewealthlab-suraj", "UCsvHrr4kuqFmlO4v7MwydCA", "Tier 3 (Early)"),
-    ("Psychology Simplified", "@PsychologyIsSimplified", "UCHacVMLp7bHDC7e4eoPi9Dw", "Tier 3 (Long/Shorts)"),
-    ("Miko", "@MikoIf", "UClyTaG_r431PZoQstNv1uQQ", "Ready / Scale"),
+    (
+        "Wild Wonder's Daily",
+        "@wildwondersdaily_suraj",
+        "UCDjUnkht0HUXCnyEJghBgpA",
+        "1:30 PM Short | 9:00 PM Long (Mon/Wed/Fri)",
+        "Warm documentary storyteller + animal_life.jpg (top-left)",
+        "Generic wildlife clips lack story -> 0-3s survival hook -> reveal -> opinion CTA",
+    ),
+    (
+        "Wealth Wise",
+        "@wealthwise_suraj",
+        "UCj-N9ruZT-znTWPp1c_q6SQ",
+        "6:00 PM Short | 8:30 PM Long (Mon/Wed/Fri)",
+        "Confident finance mentor + wealthwise.jpg (top-left)",
+        "Month-end salary/EMI stress -> spending trap -> 3-step Global English fix -> opinion CTA",
+    ),
+    (
+        "surajsumansuraj",
+        "@surajsumansuraj-f5b",
+        "UCRxPzN4WtxHqeQw0I2hJaaw",
+        "9:30 AM, 1:30 PM, 6:30 PM, 9:30 PM (Auto) | 6:30 PM Long (Mon/Thu)",
+        "Warm Hindi narrator (hi-IN-MadhurNeural) + shared logo (top-left)",
+        "Daily discipline fails -> willpower trap -> 3 practical steps -> Hindi opinion CTA",
+    ),
+    (
+        "UnsolvedScience_Suraj",
+        "@unsolvedscience_suraj",
+        "UCBtsvnUdmNA2JZHCq5Fhy5Q",
+        "6:30 PM Short | 9:30 PM Long (Tue/Thu/Sat)",
+        "Curious suspense narrator + unsolved_science.jpg (top-left)",
+        "Science feels boring -> mind-bending mystery -> 2 theories -> opinion CTA",
+    ),
+    (
+        "Surajthoughts",
+        "@surajthoughts",
+        "UCRgsMbrQxx5taF40M9tONiA",
+        "5:00 PM Short | 5:30 PM Long (Tue/Fri)",
+        "Grounded personal voice (en-US-AndrewNeural) + shared logo (top-left)",
+        "Self-doubt & comparison -> highlight-reel trap -> 3 mindset resets -> opinion CTA",
+    ),
+    (
+        "fifalife",
+        "@fifalife-suraj",
+        "UCtA_SV-25hvz4p0P-YD2wPA",
+        "8:00 PM Short | 9:30 PM Long (Tue/Thu/Sat)",
+        "Fast-paced football analyst + football_fifa.jpg (top-left)",
+        "No time for 15-min recaps -> 0-3s match stat -> tactical breakdown -> opinion CTA",
+    ),
+    (
+        "The Wealth Lab",
+        "@thewealthlab-suraj",
+        "UCsvHrr4kuqFmlO4v7MwydCA",
+        "7:00 PM Short | 9:00 PM Long (Mon/Wed/Fri)",
+        "Crisp data strategist + the_wealth_lab.jpg (top-left)",
+        "Compounding confusion -> fee/debt trap -> real math breakdown -> opinion CTA",
+    ),
 ]
 
 HEADERS = {
@@ -44,7 +91,14 @@ def _parse_human_count(raw: str) -> int | None:
     return int(val * mult)
 
 
-def _fetch_channel_stats(name: str, handle: str, cid: str, tier: str) -> dict[str, Any]:
+def _fetch_channel_stats(
+    name: str,
+    handle: str,
+    cid: str,
+    upload_time: str,
+    voice_char: str,
+    structure_cta: str,
+) -> dict[str, Any]:
     subs: int | None = None
     subs_label = "Hidden / N/A"
     try:
@@ -104,7 +158,9 @@ def _fetch_channel_stats(name: str, handle: str, cid: str, tier: str) -> dict[st
     return {
         "name": name,
         "handle": handle,
-        "tier": tier,
+        "upload_time": upload_time,
+        "voice_char": voice_char,
+        "structure_cta": structure_cta,
         "subs": subs,
         "subs_label": subs_label,
         "subs_left_1k": subs_left_1k,
@@ -117,33 +173,42 @@ def _fetch_channel_stats(name: str, handle: str, cid: str, tier: str) -> dict[st
 
 
 def _collect_all_stats() -> list[dict[str, Any]]:
-    return [_fetch_channel_stats(n, h, c, t) for n, h, c, t in CHANNELS]
+    return [_fetch_channel_stats(n, h, c, ut, vc, sc) for n, h, c, ut, vc, sc in CHANNELS]
 
 
 def build_progress_markdown(rows: list[dict[str, Any]], date_str: str, time_str: str) -> str:
     """Build the 10:00 AM daily progress & monetization report in Markdown."""
     lines = [
-        f"# Daily YouTube All-Channels Progress & Monetization Report — {date_str}",
+        f"# Daily YouTube 7-Channel Progress & Monetization Report — {date_str}",
         "",
         f"**Generated:** {date_str} {time_str} IST  ",
         "**YPP Monetization Targets:** `1,000 subscribers` + (`4,000 public watch hours` in 12 months **OR** `10M Shorts views` in 90 days)  ",
         "**Fan Funding Tier:** `500 subscribers` + (`3,000 watch hours` **OR** `3M Shorts views`)",
         "",
-        "| Channel | Handle | Subs | Left for 500 | Left for 1,000 | Feed Videos | Recent Feed Views | Est. Time to Monetize |",
-        "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |",
+        "| Channel | Handle | Subs | Left for 500 | Left for 1,000 | Feed Videos | Recent Feed Views | Est. Time to Monetize | Best Upload Timing (IST) |",
+        "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- | :--- |",
     ]
     for r in rows:
         subs_disp = str(r["subs"]) if r["subs"] is not None else "Hidden"
         lines.append(
-            f"| **{r['name']}** | `{r['handle']}` | {subs_disp} | {r['subs_left_500']} | {r['subs_left_1k']} | {r['feed_count']} | {r['feed_views']:,} | {r['eta']} |"
+            f"| **{r['name']}** | `{r['handle']}` | {subs_disp} | {r['subs_left_500']} | {r['subs_left_1k']} | {r['feed_count']} | {r['feed_views']:,} | {r['eta']} | {r['upload_time']} |"
+        )
+    lines.extend(["", "## Per-Channel Voice, Character, Audience Problem, Structure & CTA"])
+    for r in rows:
+        lines.extend(
+            [
+                f"### {r['name']} (`{r['handle']}`)",
+                f"- **Constant Voice & Character (Top-Left Logo):** {r['voice_char']}",
+                f"- **Audience Problem -> Structure -> Opinion CTA:** {r['structure_cta']}",
+            ]
         )
     lines.extend(
         [
             "",
-            "## Priority Monetization Action Checklist",
+            "## YouTube Feb 2027 Policy & Anti-AI-Flagging Checklist",
             "- Keep **top-left circular logo** (`20:20`) on every Short and long video.",
-            "- Use **real voiceover + real documentary/stock B-roll** to prevent YouTube auto-AI flagging.",
-            "- End every video with an **opinion question CTA** to boost comments and session watch time.",
+            "- Use **real human voiceover** (or natural human-paced narration) + **real-world/documentary visuals** so YouTube does not auto-flag videos as synthetic/AI.",
+            "- End every video with an **opinion question CTA** to boost real comments and watch time.",
         ]
     )
     return "\n".join(lines) + "\n"
