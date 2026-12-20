@@ -118,8 +118,8 @@ def _build_slide_image(
 
 
 async def _synthesize_voice(text: str, voice: str, out_mp3: str) -> None:
-    """Synthesize consistent narration audio with edge-tts."""
-    communicate = edge_tts.Communicate(text, voice=voice, rate="+0%")
+    """Synthesize natural, realistic-paced narration audio with edge-tts."""
+    communicate = edge_tts.Communicate(text, voice=voice, rate="-4%", pitch="-2Hz")
     await communicate.save(out_mp3)
 
 

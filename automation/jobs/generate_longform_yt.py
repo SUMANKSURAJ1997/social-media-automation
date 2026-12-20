@@ -168,146 +168,147 @@ CHANNEL_CONFIGS = {
     },
     "surajthoughts": {
         "brand_slug": "surajthoughts",
-        "voice": "en-US-AndrewNeural",
-        "lang": "en",
+        "voice": "hi-IN-MadhurNeural",
+        "lang": "hi",
         "token_env": "GOOGLE_YT_SURAJTHOUGHTS_REFRESH_TOKEN",
-        "tags": ["surajthoughts", "mindset", "motivation", "habits", "selfimprovement"],
+        "tags": ["surajthoughts", "hindi", "mindset", "motivation", "consistency"],
         "episodes": [
             {
-                "title": "Stop Waiting for Motivation: The 3-Step System That Actually Builds Consistency",
+                "title": "Motivation Ka Intezar Band Karein: Roz Consistent Rehne Ka 3-Step Hindi System",
                 "description": (
-                    "Tired of starting strong on Monday and losing momentum by Wednesday? "
-                    "Here is the 3-step mindset and habit framework that removes friction so you show up even on low-energy days.\n\n"
-                    "Which step do you struggle with most? Share your honest thoughts in the comments!\n\n"
-                    "#surajthoughts #mindset #consistency #habits"
+                    "Monday ko josh aur Wednesday tak sab band? Is video mein jaaniye 3 practical mindset shifts "
+                    "jo bina motivation ke aapko roz consistent rakhte hain.\n\n"
+                    "In 3 steps mein se aapko sabse zyada kis mein dikkat aati hai? Comment mein apni raye batayein!\n\n"
+                    "#surajthoughts #mindset #consistency #hindi"
                 ),
                 "sections": [
                     {
-                        "heading": "Hook: Why Monday Plans Collapse by Wednesday",
-                        "on_screen": "You don't have a laziness problem — you have a friction problem.",
+                        "heading": "Hook: Monday Ka Josh Wednesday Tak Khatam Kyun?",
+                        "on_screen": "Aap lazy nahi hain — aapka starting system galat hai.",
                         "image_query": "runner starting line morning",
                         "narration": (
-                            "Have you ever noticed how easy it feels to plan your whole life at midnight, "
-                            "only to ignore every single task the next afternoon? Most people blame laziness "
-                            "or lack of motivation. The real reason is much simpler: you built a routine for "
-                            "your best day, not your average tired day. In the next few minutes, let's fix that."
+                            "Kya aapne kabhi notice kiya hai ki raat ko hum poori zindagi badalne ka plan "
+                            "bana lete hain, lekin agle din dopahar tak ek bhi kaam shuru nahi hota? "
+                            "Zyadatar log khud ko lazy bolte hain. Lekin asli wajah bahut simple hai: "
+                            "aapne apna routine apne sabse energetic din ke hisaab se banaya hai, thake hue din ke hisaab se nahi. "
+                            "Aaj ke is video mein hum is problem ko jad se solve karenge."
                         ),
                     },
                     {
-                        "heading": "The Problem: The Motivation Illusion",
-                        "on_screen": "Action creates motivation — motivation rarely creates action.",
+                        "heading": "Problem: Motivation Ka Dhokha",
+                        "on_screen": "Action se motivation aata hai — motivation se action nahi.",
                         "image_query": "busy city street time lapse",
                         "narration": (
-                            "We are taught to wait until we feel inspired before we start. But psychology shows "
-                            "the exact opposite happens: momentum and clarity show up after you begin, not before. "
-                            "When a task looks too big, your brain treats it as a threat and pushes you toward easy distractions."
+                            "Humein sikhaya gaya hai ki pehle mood aayega, tab kaam karenge. Lekin asliyat "
+                            "bilkul ulti hai: clarity aur confidence kaam shuru karne ke baad aate hain, pehle nahi. "
+                            "Jab goal bahut bada lagta hai, toh aapka dimag use khatra samajhkar aapko phone aur distraction ki taraf bhej deta hai."
                         ),
                     },
                     {
-                        "heading": "Step 1: Shrink the Starting Line",
-                        "on_screen": "Make your daily minimum so small you cannot say no.",
+                        "heading": "Step 1: Starting Line Chhoti Karein",
+                        "on_screen": "Apna daily minimum itna chhota rakhein ki mana karna mushkil ho.",
                         "image_query": "minimalist desk notebook coffee",
                         "narration": (
-                            "First, shrink the starting line. Instead of committing to an hour-long workout "
-                            "or two hours of deep study, set a non-negotiable minimum of five minutes. "
-                            "On hard days, five minutes keeps the identity alive; on good days, you will naturally keep going."
+                            "Pehla step hai starting line chhoti karna. Do ghante padhne ya ek ghanta workout "
+                            "karne ki jagah apna daily minimum sirf paanch minute rakhein. Bure din mein "
+                            "paanch minute aapki aadat zinda rakhega, aur acche din mein aap khud aage badh jayenge."
                         ),
                     },
                     {
-                        "heading": "Step 2: Remove the First 10 Seconds of Friction",
-                        "on_screen": "Prepare tonight so tomorrow's choice is effortless.",
+                        "heading": "Step 2: Pehle 10 Second Ka Friction Hatayein",
+                        "on_screen": "Raat ko hi sab tayyar rakhein taaki subah sochna na pade.",
                         "image_query": "organized desk laptop clean",
                         "narration": (
-                            "Second, eliminate the first ten seconds of friction. Lay out your gear, open the document, "
-                            "or place your book on your desk the night before. Every small obstacle you remove "
-                            "doubles the chance you will follow through."
+                            "Doosra step hai pehle das second ka friction hatana. Apni kitaab, laptop ya workout "
+                            "kapde raat ko hi saamne rakhein. Jitna kam sochna padega, kaam hone ka chance utna hi double ho jayega."
                         ),
                     },
                     {
-                        "heading": "Step 3: Track Streaks Without Perfection",
-                        "on_screen": "Never miss twice — one off day never breaks a habit.",
+                        "heading": "Step 3: Never Miss Twice Rule",
+                        "on_screen": "Ek din chhoot jaaye toh chalega, lagatar do din kabhi mat chhodein.",
                         "image_query": "mountain hiker trail sunrise",
                         "narration": (
-                            "Third, follow the 'never miss twice' rule. Life happens, and you will miss a day. "
-                            "What ruins progress isn't the first missed day — it's letting guilt turn one day into two weeks. "
-                            "Reset immediately the very next day."
+                            "Teesra rule hai never miss twice. Zindagi mein kabhi na kabhi ek din zaroor chhootega. "
+                            "Progress pehle chhoote hue din se nahi rukti, balki guilt mein aakar doosra aur teesra din "
+                            "chhodne se rukti hai. Agle hi din turant reset karein."
                         ),
                     },
                     {
-                        "heading": "What's Your Take? (Comment Below)",
-                        "on_screen": "Which of these 3 steps will you test this week? Share below!",
+                        "heading": "Aapki Raye? (Comment Below)",
+                        "on_screen": "Is hafte aap kaunsa step try karenge? Comment mein apni raye likhein!",
                         "image_query": "golden hour horizon inspiration",
                         "narration": (
-                            "Consistency isn't about being superhuman; it's about making the right action the easiest choice. "
-                            "Tell me in the comments which of these three steps you're going to apply this week, "
-                            "and subscribe to Surajthoughts for more grounded mindset breakdowns."
+                            "Consistency kisi superhuman power se nahi, balki sahi kaam ko aasaan banane se aati hai. "
+                            "Comment mein batayein ki is hafte aap in teeno mein se kaunsa step try karne wale hain, "
+                            "aur aise hi grounded Hindi mindset videos ke liye Surajthoughts ko subscribe zaroor karein."
                         ),
                     },
                 ],
             },
             {
-                "title": "Why Comparing Yourself to Others Quietly Destroys Your Focus (And How to Reset)",
+                "title": "Doosron Se Compare Karna Aapke Focus Ko Kaise Barbaad Karta Hai? (3 Hindi Resets)",
                 "description": (
-                    "Social media makes everyone else look ten steps ahead. "
-                    "Learn how comparison drains your mental energy and 3 grounded shifts to reclaim your focus.\n\n"
-                    "Do you agree with this mindset shift? Share your honest opinion below!\n\n"
-                    "#surajthoughts #focus #mindset #selfgrowth"
+                    "Social media dekhkar lagta hai ki sab aage nikal gaye aur aap peeche reh gaye? "
+                    "Jaaniye comparison trap se bahar nikalne ke 3 practical Hindi tarike.\n\n"
+                    "Kya aap bhi is mindset shift se sehmat hain? Comment mein apni raye zaroor batayein!\n\n"
+                    "#surajthoughts #focus #mindset #hindi"
                 ),
                 "sections": [
                     {
-                        "heading": "Hook: The Hidden Cost of Constant Comparison",
-                        "on_screen": "Scrolling other people's highlight reels steals energy from your own path.",
+                        "heading": "Hook: Comparison Ki Chhupi Hui Keemat",
+                        "on_screen": "Doosron ki highlight reel dekhkar apna din barbaad na karein.",
                         "image_query": "person looking out window city",
                         "narration": (
-                            "Every time you open your phone and see someone younger, faster, or seemingly more successful, "
-                            "something subtle happens: your own progress suddenly feels worthless. Comparison doesn't push "
-                            "you forward — it quietly convinces you that you're already too late."
+                            "Har baar jab aap phone kholte hain aur kisi ko khud se aage ya zyada successful dekhte hain, "
+                            "toh aapki apni mehnat achanak bekaar lagne lagti hai. Comparison aapko aage nahi badhata — "
+                            "woh chupchaap aapke dimag mein yeh daal deta hai ki ab bahut der ho chuki hai."
                         ),
                     },
                     {
-                        "heading": "Problem: Highlight Reel vs Behind-the-Scenes",
-                        "on_screen": "You compare your messy middle to everyone else's edited final chapter.",
+                        "heading": "Problem: Apna Sangharsh vs Doosron Ka Result",
+                        "on_screen": "Aap apni mehnat ke beech ke din ko doosron ke final result se compare karte hain.",
                         "image_query": "camera lens photography studio",
                         "narration": (
-                            "The trap is simple: you see every doubt, mistake, and slow day in your own life, "
-                            "while you only see the polished final results of strangers online. That uneven scoreboard "
-                            "guarantees you will feel behind even when you are improving."
+                            "Asli trap yeh hai ki aap apni har galti aur thakaan dekhte hain, jabki internet par "
+                            "logon ke sirf edited aur best moments dikhte hain. Is galat comparison se aap "
+                            "behtar hote hue bhi hamesha peeche mehsoos karte hain."
                         ),
                     },
                     {
-                        "heading": "Shift 1: Measure Against 30 Days Ago",
-                        "on_screen": "Your only fair benchmark is who you were last month.",
+                        "heading": "Reset 1: 30 Din Pehle Wale Khud Se Compare Karein",
+                        "on_screen": "Aapka asli competition pichle mahine wala aap khud hai.",
                         "image_query": "calendar journal planning desk",
                         "narration": (
-                            "First, change your scoreboard. At the end of each week, write down one skill, habit, or "
-                            "lesson you know today that you didn't know thirty days ago. Real confidence comes from measurable personal growth."
+                            "Pehla reset hai apna scoreboard badalna. Har Sunday ek line likhein ki aapne pichle "
+                            "tees din mein kaunsi ek nayi skill ya aadat seekhi. Asli confidence apni growth dekhkar aata hai."
                         ),
                     },
                     {
-                        "heading": "Shift 2: Audit Your Input Diet",
-                        "on_screen": "Mute accounts that trigger anxiety; follow builders who teach process.",
+                        "heading": "Reset 2: Subah Ka Content Diet Check Karein",
+                        "on_screen": "Jo accounts anxiety dein unhe mute karein; jo process sikhayein unhe follow karein.",
                         "image_query": "headphones music focus desk",
                         "narration": (
-                            "Second, audit what you consume in the first thirty minutes of your morning. "
-                            "If certain feeds leave you anxious instead of curious, mute them for one week and watch how quickly your focus returns."
+                            "Doosra reset hai apne subah ke pehle tees minute bachana. Jo bhi accounts aapko "
+                            "inspire karne ke bajay tension dete hain, unhe ek hafte ke liye mute karke dekhein — "
+                            "aapka focus turant wapas aayega."
                         ),
                     },
                     {
-                        "heading": "Shift 3: Build One Small Proof Daily",
-                        "on_screen": "Confidence is built by keeping one small promise to yourself every day.",
+                        "heading": "Reset 3: Roz Khud Se Ek Chhota Wada Nibhayein",
+                        "on_screen": "Confidence roz khud se kiya ek chhota wada poora karne se banta hai.",
                         "image_query": "sunrise ocean waves calm",
                         "narration": (
-                            "Third, stack small daily proof. When you keep one promise to yourself every single day — "
-                            "whether it's twenty minutes of learning or finishing a tough task — nobody else's timeline can rattle you."
+                            "Teesra reset hai daily proof banana. Jab aap roz khud se kiya ek chhota wada poora karte hain — "
+                            "chahe bees minute seekhna ho ya ek kaam khatam karna — toh kisi aur ki speed se aapko farak nahi padta."
                         ),
                     },
                     {
-                        "heading": "Your Opinion? (Comment Below)",
-                        "on_screen": "What helps you stay focused on your own lane? Let us know below!",
+                        "heading": "Aapki Raye? (Comment Below)",
+                        "on_screen": "Focus banaye rakhne ke liye aap kya karte hain? Comment mein batayein!",
                         "image_query": "forest path sunlight morning",
                         "narration": (
-                            "Your pace is yours for a reason. Drop your honest thought in the comments: what is the biggest "
-                            "distraction pulling you into comparison right now? Subscribe to Surajthoughts for more weekly mindset resets."
+                            "Aapki raftaar aapki apni hai. Comment mein apni raye likhein ki aapko sabse zyada "
+                            "kis cheez se comparison hota hai, aur Surajthoughts ko subscribe karna na bhulein."
                         ),
                     },
                 ],

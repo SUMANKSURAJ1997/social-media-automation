@@ -2,8 +2,8 @@ name: Long-Form Video -> Surajthoughts (@surajthoughts)
 
 on:
   schedule:
-    # Tue & Fri at 5:30 PM IST (12:00 UTC) — aligned to @surajthoughts viewer window
-    - cron: "0 12 * * 2,5"
+    # Tue & Fri at 5:00 PM IST (11:30 UTC) — matches top-performing 4:48-5:08 PM IST slot
+    - cron: "30 11 * * 2,5"
   workflow_dispatch:
 
 jobs:
