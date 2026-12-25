@@ -8,7 +8,7 @@ import tempfile
 
 import requests
 
-from automation.clients import now_ist, youtube_upload_video
+from automation.clients import now_ist, verify_youtube_channel, youtube_service, youtube_upload_video
 from automation.history import compute_sha256, is_duplicate_sha256, load_account_history, record_account_upload
 from automation.longform_episodes import EXTRA_EPISODES
 from automation.longform_generator import build_longform_video
@@ -19,6 +19,7 @@ CHANNEL_CONFIGS = {
         "voice": "hi-IN-MadhurNeural",
         "lang": "hi",
         "token_env": "GOOGLE_YT_SURAJ_F5B_REFRESH_TOKEN",
+        "expected_channel_id": "UCRxPzN4WtxHqeQw0I2hJaaw",
         "tags": ["surajsumansuraj", "hindi", "psychology", "discipline", "selfimprovement"],
         "episodes": [
             {
@@ -174,6 +175,7 @@ CHANNEL_CONFIGS = {
         "voice": "hi-IN-MadhurNeural",
         "lang": "hi",
         "token_env": "GOOGLE_YT_SURAJTHOUGHTS_REFRESH_TOKEN",
+        "expected_channel_id": "UCRgsMbrQxx5taF40M9tONiA",
         "tags": ["surajthoughts", "hindi", "mindset", "motivation", "consistency"],
         "episodes": [
             {
@@ -323,6 +325,7 @@ CHANNEL_CONFIGS = {
         "voice": "en-US-GuyNeural",
         "lang": "en",
         "token_env": "GOOGLE_YT_WILDWONDERS_REFRESH_TOKEN",
+        "expected_channel_id": "UCDjUnkht0HUXCnyEJghBgpA",
         "tags": ["wildlife", "nature", "animals", "documentary", "wildwondersdaily"],
         "episodes": [
             {
@@ -381,6 +384,7 @@ CHANNEL_CONFIGS = {
         "voice": "en-US-AndrewNeural",
         "lang": "en",
         "token_env": "GOOGLE_YT_WEALTHWISE_REFRESH_TOKEN",
+        "expected_channel_id": "UCj-N9ruZT-znTWPp1c_q6SQ",
         "tags": ["personalfinance", "savingmoney", "moneymindset", "wealthwise", "investing"],
         "episodes": [
             {
@@ -440,6 +444,7 @@ CHANNEL_CONFIGS = {
         "voice": "en-US-AndrewNeural",
         "lang": "en",
         "token_env": "GOOGLE_YT_UNSOLVED_REFRESH_TOKEN",
+        "expected_channel_id": "UCBtsvnUdmNA2JZHCq5Fhy5Q",
         "tags": ["science", "neuroscience", "space", "mystery", "unsolvedscience"],
         "episodes": [
             {
@@ -490,6 +495,7 @@ CHANNEL_CONFIGS = {
         "voice": "en-US-GuyNeural",
         "lang": "en",
         "token_env": "GOOGLE_YT_FIFALIFE_REFRESH_TOKEN",
+        "expected_channel_id": "UCtA_SV-25hvz4p0P-YD2wPA",
         "tags": ["football", "soccer", "championsleague", "worldcup", "fifalife"],
         "episodes": [
             {
@@ -539,6 +545,7 @@ CHANNEL_CONFIGS = {
         "voice": "en-US-AndrewNeural",
         "lang": "en",
         "token_env": "GOOGLE_YT_WEALTHLAB_REFRESH_TOKEN",
+        "expected_channel_id": "UCsvHrr4kuqFmlO4v7MwydCA",
         "tags": ["investing", "compounding", "indexfunds", "thewealthlab", "personalfinance"],
         "episodes": [
             {
@@ -628,6 +635,11 @@ def main() -> None:
     """Generate and upload the next unseen long-form episode for the requested channel."""
     account_slug = os.environ["ACCOUNT_SLUG"].strip()
     cfg = CHANNEL_CONFIGS[account_slug]
+    expected_channel_id = str(cfg.get("expected_channel_id") or "").strip()
+    if expected_channel_id:
+        yt = youtube_service(str(cfg["token_env"]))
+        verified = verify_youtube_channel(yt, expected_channel_id, account_slug)
+        print(json.dumps({"verified_channel": verified, "account": account_slug}))
     all_episodes = list(cfg["episodes"]) + EXTRA_EPISODES.get(account_slug, [])
     history = load_account_history(account_slug)
     used_titles = {str(r.get("title", "")).strip().lower() for r in history}
@@ -649,6 +661,7 @@ def main() -> None:
             voice=cfg["voice"],
             sections=episode["sections"],
             output_mp4=out_mp4,
+            lang=str(cfg["lang"]),
         )
         sha256_hex = compute_sha256(out_mp4)
         if is_duplicate_sha256(account_slug, sha256_hex):
@@ -662,6 +675,7 @@ def main() -> None:
             default_language=cfg["lang"],
             tags=cfg["tags"],
             refresh_token_env=cfg["token_env"],
+            expected_channel_id=expected_channel_id or None,
         )
 
     record_account_upload(account_slug, None, episode["title"], sha256_hex, episode["title"])

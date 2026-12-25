@@ -33,7 +33,7 @@ FB_ALL_PAGES = [
         "slug": "wealthwise",
         "image_file": "wealthwise.jpg",
         "name": "WealthWise",
-        "niche": "Behavioral finance, money mindset, saving habits, and investing wisdom in simple Hinglish (Hindi written in Roman script).",
+        "niche": "Behavioral finance, money mindset, saving habits, and investing wisdom in clear Global English.",
     },
     {
         "id": "1607926849060692",

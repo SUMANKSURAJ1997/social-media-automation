@@ -4,4 +4,5 @@ google-auth-oauthlib>=1.2.0
 requests>=2.32.0
 deep-translator>=1.11.4
 Pillow>=10.4.0
-edge-tts>=6.1.12
+edge-tts>=7.0.0
+gTTS>=2.5.4

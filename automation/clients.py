@@ -31,7 +31,15 @@ def get_google_credentials(
     """Build Google OAuth2 credentials from environment variables."""
     client_id = os.environ["GOOGLE_CLIENT_ID"]
     client_secret = os.environ["GOOGLE_CLIENT_SECRET"]
-    refresh_token = os.environ.get(refresh_token_env) or os.environ["GOOGLE_REFRESH_TOKEN"]
+    if refresh_token_env != "GOOGLE_REFRESH_TOKEN":
+        refresh_token = os.environ.get(refresh_token_env, "").strip()
+        if not refresh_token:
+            raise RuntimeError(
+                f"Missing required YouTube refresh token env var '{refresh_token_env}'; "
+                "refusing fallback to GOOGLE_REFRESH_TOKEN to prevent wrong-channel upload."
+            )
+    else:
+        refresh_token = os.environ["GOOGLE_REFRESH_TOKEN"]
     creds = Credentials(
         token=None,
         refresh_token=refresh_token,
@@ -51,6 +59,29 @@ def drive_service():
 def youtube_service(refresh_token_env: str = "GOOGLE_REFRESH_TOKEN"):
     """Return an authenticated YouTube Data API v3 service client."""
     return build("youtube", "v3", credentials=get_google_credentials(refresh_token_env))
+
+
+def verify_youtube_channel(
+    yt: Any,
+    expected_channel_id: str,
+    account_slug: str = "",
+) -> dict[str, str]:
+    """Verify the authenticated YouTube channel matches expected_channel_id before acting."""
+    res = yt.channels().list(part="id,snippet", mine=True).execute()
+    items = res.get("items") or []
+    if not items:
+        raise RuntimeError(
+            f"OAuth token for '{account_slug or 'unknown'}' returned no YouTube channel."
+        )
+    actual_id = str(items[0].get("id") or "").strip()
+    actual_title = str((items[0].get("snippet") or {}).get("title") or "").strip()
+    if actual_id != expected_channel_id:
+        raise RuntimeError(
+            f"Channel mismatch for '{account_slug or expected_channel_id}': "
+            f"expected {expected_channel_id}, authenticated as {actual_id} ({actual_title}). "
+            "Check the configured YouTube refresh token secret."
+        )
+    return {"id": actual_id, "title": actual_title}
 
 
 def drive_list_videos(folder_id: str, page_size: int = 20) -> list[dict[str, Any]]:
@@ -196,9 +227,12 @@ def youtube_upload_video(
     default_language: str = "en",
     tags: list[str] | None = None,
     refresh_token_env: str = "GOOGLE_REFRESH_TOKEN",
+    expected_channel_id: str | None = None,
 ) -> dict[str, Any]:
     """Upload a local video file to YouTube without subtitles."""
     yt = youtube_service(refresh_token_env)
+    if expected_channel_id:
+        verify_youtube_channel(yt, expected_channel_id, refresh_token_env)
     snippet: dict[str, Any] = {
         "title": title[:100],
         "description": description[:5000],

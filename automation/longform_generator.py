@@ -6,6 +6,7 @@ import asyncio
 import os
 import subprocess
 import tempfile
+import time
 from typing import Any
 
 import edge_tts
@@ -117,10 +118,67 @@ def _build_slide_image(
     return out_path
 
 
-async def _synthesize_voice(text: str, voice: str, out_mp3: str) -> None:
-    """Synthesize natural, realistic-paced narration audio with edge-tts."""
-    communicate = edge_tts.Communicate(text, voice=voice, rate="-4%", pitch="-2Hz")
+_VOICE_FALLBACKS: dict[str, list[str]] = {
+    "hi": ["hi-IN-MadhurNeural", "hi-IN-SwaraNeural", "en-IN-PrabhatNeural"],
+    "en": ["en-US-AndrewNeural", "en-US-GuyNeural", "en-US-JennyNeural"],
+}
+
+
+async def _run_edge_tts(text: str, voice: str, out_mp3: str, rate: str, pitch: str) -> None:
+    """Invoke edge-tts and verify non-empty MP3 output."""
+    communicate = edge_tts.Communicate(text, voice=voice, rate=rate, pitch=pitch)
     await communicate.save(out_mp3)
+    if not os.path.exists(out_mp3) or os.path.getsize(out_mp3) < 1024:
+        raise RuntimeError(f"edge-tts produced empty audio for voice={voice}")
+
+
+def _synthesize_voice_with_fallback(text: str, voice: str, lang: str, out_mp3: str) -> None:
+    """Synthesize narration audio via edge-tts with retries, alternate voices, and gTTS fallback."""
+    lang_code = "hi" if str(lang).lower().startswith("hi") else "en"
+    voice_pool: list[str] = [voice]
+    for candidate in _VOICE_FALLBACKS[lang_code]:
+        if candidate not in voice_pool:
+            voice_pool.append(candidate)
+
+    attempts: list[tuple[str, str, str]] = [
+        (voice_pool[0], "-4%", "-2Hz"),
+        (voice_pool[0], "+0%", "+0Hz"),
+    ]
+    for alt_voice in voice_pool[1:]:
+        attempts.append((alt_voice, "+0%", "+0Hz"))
+
+    last_exc: Exception | None = None
+    for idx, (cand_voice, rate, pitch) in enumerate(attempts):
+        try:
+            if os.path.exists(out_mp3):
+                os.remove(out_mp3)
+            asyncio.run(_run_edge_tts(text, cand_voice, out_mp3, rate, pitch))
+            return
+        except Exception as exc:
+            last_exc = exc
+            delay = min(12.0, 2.0 * (2**idx))
+            print(
+                f"[TTS retry {idx + 1}/{len(attempts)}] voice={cand_voice} rate={rate} failed: {exc}; "
+                f"retrying in {delay:.1f}s..."
+            )
+            time.sleep(delay)
+
+    # Last resort: gTTS over HTTPS so CI runners do not abort on Edge WebSocket 1006 blocks.
+    try:
+        from gtts import gTTS  # noqa: PLC0415
+
+        if os.path.exists(out_mp3):
+            os.remove(out_mp3)
+        gTTS(text=text, lang=lang_code, slow=False).save(out_mp3)
+        if os.path.exists(out_mp3) and os.path.getsize(out_mp3) >= 1024:
+            print(f"[TTS fallback] Synthesized segment with gTTS lang={lang_code}")
+            return
+    except Exception as gtts_exc:
+        raise RuntimeError(
+            f"All TTS backends failed (edge-tts last={last_exc}; gTTS={gtts_exc})"
+        ) from gtts_exc
+
+    raise RuntimeError(f"All TTS backends produced empty audio (edge-tts last={last_exc})")
 
 
 def _audio_duration_seconds(audio_path: str) -> float:
@@ -149,6 +207,7 @@ def build_longform_video(
     voice: str,
     sections: list[dict[str, Any]],
     output_mp4: str,
+    lang: str = "en",
 ) -> str:
     """Build a 1280x720 long-form MP4 with real photo slides, narration, and top-left circular logo."""
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -163,7 +222,7 @@ def build_longform_video(
         segment_paths: list[str] = []
         for idx, sec in enumerate(sections):
             audio_path = os.path.join(tmpdir, f"seg_{idx}.mp3")
-            asyncio.run(_synthesize_voice(sec["narration"], voice, audio_path))
+            _synthesize_voice_with_fallback(sec["narration"], voice, lang, audio_path)
             dur = _audio_duration_seconds(audio_path)
 
             bg = bg_paths[idx] if idx < len(bg_paths) else (bg_paths[0] if bg_paths else None)
