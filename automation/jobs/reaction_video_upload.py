@@ -51,6 +51,7 @@ def main() -> None:
             default_language="en",
             tags=tags,
             refresh_token_env="GOOGLE_YT_SURAJTHOUGHTS_REFRESH_TOKEN",
+            expected_channel_id="UCRgsMbrQxx5taF40M9tONiA",
         )
         fb_res: dict[str, object] | None = None
         if os.environ.get("YOUTUBE_ONLY", "").lower() != "true":
