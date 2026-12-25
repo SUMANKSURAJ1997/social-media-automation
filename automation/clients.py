@@ -14,6 +14,7 @@ from deep_translator import GoogleTranslator
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload, MediaIoBaseDownload
 
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -28,22 +29,33 @@ def now_ist() -> datetime:
 def get_google_credentials(
     refresh_token_env: str = "GOOGLE_REFRESH_TOKEN",
 ) -> Credentials:
-    """Build Google OAuth2 credentials from environment variables."""
-    client_id = os.environ["GOOGLE_CLIENT_ID"]
-    client_secret = os.environ["GOOGLE_CLIENT_SECRET"]
+    """Build Google OAuth2 credentials from environment variables (raw refresh token or JSON)."""
     if refresh_token_env != "GOOGLE_REFRESH_TOKEN":
-        refresh_token = os.environ.get(refresh_token_env, "").strip()
-        if not refresh_token:
+        raw_secret = os.environ.get(refresh_token_env, "").strip()
+        if not raw_secret:
             raise RuntimeError(
                 f"Missing required YouTube refresh token env var '{refresh_token_env}'; "
                 "refusing fallback to GOOGLE_REFRESH_TOKEN to prevent wrong-channel upload."
             )
     else:
-        refresh_token = os.environ["GOOGLE_REFRESH_TOKEN"]
+        raw_secret = os.environ["GOOGLE_REFRESH_TOKEN"].strip()
+
+    if raw_secret.startswith("{"):
+        payload = json.loads(raw_secret)
+        refresh_token = str(payload["refresh_token"]).strip()
+        client_id = str(payload.get("client_id") or os.environ["GOOGLE_CLIENT_ID"]).strip()
+        client_secret = str(payload.get("client_secret") or os.environ["GOOGLE_CLIENT_SECRET"]).strip()
+        token_uri = str(payload.get("token_uri") or "https://oauth2.googleapis.com/token").strip()
+    else:
+        refresh_token = raw_secret
+        client_id = os.environ["GOOGLE_CLIENT_ID"]
+        client_secret = os.environ["GOOGLE_CLIENT_SECRET"]
+        token_uri = "https://oauth2.googleapis.com/token"
+
     creds = Credentials(
         token=None,
         refresh_token=refresh_token,
-        token_uri="https://oauth2.googleapis.com/token",
+        token_uri=token_uri,
         client_id=client_id,
         client_secret=client_secret,
     )
@@ -67,7 +79,17 @@ def verify_youtube_channel(
     account_slug: str = "",
 ) -> dict[str, str]:
     """Verify the authenticated YouTube channel matches expected_channel_id before acting."""
-    res = yt.channels().list(part="id,snippet", mine=True).execute()
+    try:
+        res = yt.channels().list(part="id,snippet", mine=True).execute()
+    except HttpError as exc:
+        status = getattr(getattr(exc, "resp", None), "status", None)
+        if status == 403 and "insufficient" in str(exc).lower():
+            print(
+                f"[WARN] Token for '{account_slug or expected_channel_id}' has upload-only scope "
+                "(no youtube.readonly); skipping pre-upload channel check."
+            )
+            return {"id": "", "title": "", "unverified": "upload-only-scope"}
+        raise
     items = res.get("items") or []
     if not items:
         raise RuntimeError(
@@ -255,6 +277,12 @@ def youtube_upload_video(
     response = None
     while response is None:
         _, response = request.next_chunk()
+    uploaded_cid = str((response or {}).get("snippet", {}).get("channelId") or "").strip()
+    if expected_channel_id and uploaded_cid and uploaded_cid != expected_channel_id:
+        raise RuntimeError(
+            f"Upload went to wrong channel '{uploaded_cid}' instead of '{expected_channel_id}' "
+            f"(video id: {response.get('id')}). Check secret '{refresh_token_env}'!"
+        )
     return response
 
 
